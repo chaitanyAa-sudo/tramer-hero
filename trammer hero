@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Fire Rescue Hero</title>
+  <style>
+    body {
+      text-align: center;
+      background: black;
+      color: white;
+      font-family: Arial;
+    }
+
+    #game {
+      width: 400px;
+      height: 400px;
+      background: #333;
+      margin: auto;
+      position: relative;
+      border: 3px solid white;
+      overflow: hidden;
+    }
+
+    .player {
+      width: 40px;
+      height: 40px;
+      position: absolute;
+      font-size: 30px;
+      transition: 0.1s;
+    }
+
+    .person, .fire {
+      position: absolute;
+      font-size: 25px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🔥 Fire Rescue Hero</h1>
+<p>Use arrow keys to save people 👤 and avoid fire 🔥</p>
+<p>Score: <span id="score">0</span></p>
+<p>Level: <span id="level">1</span></p>
+<p id="reward"></p>
+
+<div id="game">
+  <div id="player" class="player">🧑‍🚒</div>
+</div>
+
+<script>
+  const player = document.getElementById("player");
+  const game = document.getElementById("game");
+  const scoreText = document.getElementById("score");
+  const levelText = document.getElementById("level");
+  const rewardText = document.getElementById("reward");
+
+  let x = 180;
+  let y = 180;
+  let score = 0;
+  let level = 1;
+  let fireSpeed = 3000;
+  let personSpeed = 2000;
+  let upgraded = false;
+
+  function updatePlayer() {
+    player.style.left = x + "px";
+    player.style.top = y + "px";
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp") y -= 20;
+    if (e.key === "ArrowDown") y += 20;
+    if (e.key === "ArrowLeft") x -= 20;
+    if (e.key === "ArrowRight") x += 20;
+
+    x = Math.max(0, Math.min(360, x));
+    y = Math.max(0, Math.min(360, y));
+
+    updatePlayer();
+    checkCollision();
+  });
+
+  function createPerson() {
+    const p = document.createElement("div");
+    p.classList.add("person");
+    p.innerText = "👤";
+    p.style.left = Math.random() * 360 + "px";
+    p.style.top = Math.random() * 360 + "px";
+    game.appendChild(p);
+
+    setTimeout(() => p.remove(), 5000);
+  }
+
+  function createFire() {
+    const f = document.createElement("div");
+    f.classList.add("fire");
+    f.innerText = "🔥";
+    f.style.left = Math.random() * 360 + "px";
+    f.style.top = Math.random() * 360 + "px";
+    game.appendChild(f);
+
+    setTimeout(() => f.remove(), 5000);
+  }
+
+  function checkCollision() {
+    const people = document.querySelectorAll(".person");
+    const fires = document.querySelectorAll(".fire");
+
+    people.forEach(p => {
+      if (Math.abs(p.offsetLeft - x) < 30 &&
+          Math.abs(p.offsetTop - y) < 30) {
+        p.remove();
+        score++;
+        scoreText.innerText = score;
+        updateLevel();
+        checkReward();
+      }
+    });
+
+    fires.forEach(f => {
+      if (Math.abs(f.offsetLeft - x) < 30 &&
+          Math.abs(f.offsetTop - y) < 30) {
+        alert("🔥 Game Over!");
+        location.reload();
+      }
+    });
+  }
+
+  function updateLevel() {
+    let newLevel = Math.floor(score / 10) + 1;
+    if (newLevel !== level) {
+      level = newLevel;
+      levelText.innerText = level;
+
+      // increase difficulty
+      fireSpeed = Math.max(800, fireSpeed - 300);
+      personSpeed = Math.max(800, personSpeed - 200);
+
+      startSpawning();
+    }
+  }
+
+  function checkReward() {
+    if (score >= 50 && !upgraded) {
+      upgraded = true;
+      player.innerText = "🦸‍♂️"; // upgraded hero
+      rewardText.innerText = "🎉 Upgrade Unlocked! You are now a SUPER RESCUER!";
+    }
+  }
+
+  let personInterval, fireInterval;
+
+  function startSpawning() {
+    clearInterval(personInterval);
+    clearInterval(fireInterval);
+
+    personInterval = setInterval(createPerson, personSpeed);
+    fireInterval = setInterval(createFire, fireSpeed);
+  }
+
+  startSpawning();
+  updatePlayer();
+</script>
+
+</body>
+</html>
